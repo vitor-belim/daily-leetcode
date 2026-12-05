@@ -64,6 +64,11 @@ The whole site is prerendered at build time. The archive only changes through a 
    npm install
    ```
 
+   `package.json` carries two npm settings that keep this install free of warnings:
+
+   - `overrides` lets `eslint-plugin-import`, `eslint-plugin-jsx-a11y` and `eslint-plugin-react`, which `eslint-config-next` pulls in, accept the project's ESLint 10. Their peer ranges still stop at ESLint 9, although `eslint-config-next` has supported ESLint 10 since 16.4.0. Drop each entry once its plugin lists ESLint 10.
+   - `allowScripts` records npm's decisions on dependency install scripts, which npm skips until they are reviewed. `esbuild` and `fsevents` are denied: both already ship prebuilt binaries (`esbuild` through its per-platform package), and their scripts only re-check or rebuild them. When `npm install` reports a new package with install scripts, review it with `npm install-scripts ls`, then `approve` or `deny` it.
+
 2. **Run the development server:**
 
    ```bash
