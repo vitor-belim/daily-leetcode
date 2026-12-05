@@ -1,0 +1,13 @@
+[
+  {
+    "author": "Leetcode",
+    "code": "/** By Leetcode */\nvar smallestStringWithSwaps = function(s, pairs) {\n    const n = s.length;\n    const parent = Array.from({length: n}, (_, i) => i);\n    const rank = new Array(n).fill(0);\n    const find = (x) => {\n        if (parent[x] !== x) parent[x] = find(parent[x]);\n        return parent[x];\n    };\n    const unite = (x, y) => {\n        let px = find(x), py = find(y);\n        if (px === py) return;\n        if (rank[px] < rank[py]) [px, py] = [py, px];\n        parent[py] = px;\n        if (rank[px] === rank[py]) rank[px]++;\n    };\n    for (const [a, b] of pairs) unite(a, b);\n    const chars = new Map();\n    const indices = new Map();\n    for (let i = 0; i < n; i++) {\n        const root = find(i);\n        if (!chars.has(root)) {\n            chars.set(root, []);\n            indices.set(root, []);\n        }\n        chars.get(root).push(s[i]);\n        indices.get(root).push(i);\n    }\n    const arr = s.split('');\n    for (const [root, ch] of chars) {\n        ch.sort();\n        const idx = indices.get(root);\n        idx.sort((a, b) => a - b);\n        for (let i = 0; i < ch.length; i++) arr[idx[i]] = ch[i];\n    }\n    return arr.join('');\n};",
+    "language": "javascript",
+    "notes": "Knew it was a typical union-find algorithm, along with some ordering. Too much for breakfast.",
+    "aiExplanation": "This function finds the **lexicographically smallest string** you can build by swapping characters at any of the given index `pairs` as many times as you like. The key insight is that if index `0` can swap with `1`, and `1` can swap with `2`, then all three positions form a **connected group** whose characters can be freely rearranged among themselves. To discover these groups, the code uses a **Union-Find** (disjoint set) structure: `parent` tracks each index's group leader, `find` follows the chain to the root while compressing the path for speed, and `unite` merges two groups using `rank` to keep the trees shallow. After uniting every pair, it walks through each index, finds its root, and collects both the characters (`chars`) and the positions (`indices`) belonging to that root. Finally, for each group it **sorts the characters alphabetically** and **sorts the positions ascending**, then places the smallest character at the earliest position, the next smallest at the next position, and so on. Joining the resulting array back into a string gives the smallest possible arrangement.",
+    "status": "DONE",
+    "cpuUsage": 32.89,
+    "memoryUsage": 22.68,
+    "date": "2026-12-02T08:56:57.000Z"
+  }
+]

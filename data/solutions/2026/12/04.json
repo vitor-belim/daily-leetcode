@@ -1,0 +1,13 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {string} s\n * @return {number}\n */\nvar firstMatchingIndex = function(s) {\n    const n = s.length;\n    const len = n / 2;\n\n    for (let i = 0; i < len; i++) {\n        if (s[i] === s[n - 1 - i]) {\n            return i;\n        }\n    }\n\n    return -1;\n};\n",
+    "language": "javascript",
+    "notes": "It can't get simpler than this.",
+    "aiExplanation": "This function looks for the **first position** in a string where a character matches its mirror character from the other end. It stores the string length in `n` and only needs to scan the **first half** (`len = n / 2`), since every pair is checked once from the front. For each index `i`, it compares `s[i]` with the character at the symmetric position `s[n - 1 - i]` (so index `0` pairs with the last character, index `1` with the second-to-last, and so on). As soon as a matching pair is found, it immediately returns `i`; if the loop finishes without any match, it returns `-1`. Because it scans at most half the string once, it runs in **O(n) time** with **O(1) extra space**.",
+    "status": "DONE",
+    "cpuUsage": 56.9,
+    "memoryUsage": 8.62,
+    "date": "2026-12-04T09:27:09.000Z"
+  }
+]

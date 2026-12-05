@@ -1,0 +1,167 @@
+[
+  {
+    "author": "Vitor",
+    "code": "function nthUglyNumber(n: number, a: number, b: number, c: number): number {\n    const min: number = Math.min(a, b, c);\n    \n    if (n === 1) return min;\n\n    if (min === 1) return n;\n    \n\n    \n    const arrA = Array(n).fill(0).map((_el, i) => (i + 1) * a);\n    const arrB = Array(n - 1).fill(0).map((_el, i) => (i + 1) * b);\n    const arrC = Array(n - 2).fill(0).map((_el, i) => (i + 1) * c);\n    \n    const nums = [...arrA, ...arrB, ...arrC];\n    nums.sort((a, b) => a - b);\n    \n\n    \n    return nums[n - 1];\n};",
+    "language": "typescript",
+    "notes": "",
+    "aiExplanation": "This TypeScript function tries to find the **n-th ugly number** (a positive integer divisible by `a`, `b`, or `c`) by brute force. It first takes `min`, the smallest of the three divisors, and handles two shortcuts: if `n === 1` the answer is simply `min`, and if `min === 1` every integer is ugly so the answer is `n`. Otherwise it builds three arrays of multiples using `Array(n).fill(0).map(...)`: the first `n` multiples of `a`, the first `n - 1` multiples of `b`, and the first `n - 2` multiples of `c`. It spreads them into one `nums` array, sorts it numerically with `nums.sort((a, b) => a - b)`, and returns the element at index `n - 1`. The approach is flawed because **duplicates are never removed** (for example `6` appears as a multiple of both `2` and `3`), so the same value can occupy several positions and shift the answer, and generating and sorting up to `3n` numbers is far too slow when `n` can be as large as a billion.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T15:38:42.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "function nthUglyNumber(n: number, a: number, b: number, c: number): number {\n    const min: number = Math.min(a, b, c);\n    \n    if (n === 1) return min;\n\n    if (min === 1) return n;\n    \n\n    \n    const arrA = Array(n).fill(0).map((_el, i) => (i + 1) * a);\n    const arrB = Array(n - 1).fill(0).map((_el, i) => (i + 1) * b);\n    const arrC = Array(n - 2).fill(0).map((_el, i) => (i + 1) * c);\n    \n    const nums = [...new Set([...arrA, ...arrB, ...arrC])];\n    nums.sort((a, b) => a - b);\n    \n\n    \n    return nums[n - 1];\n};",
+    "language": "typescript",
+    "notes": "",
+    "aiExplanation": "This is the same brute-force idea as before with one fix: the three arrays of multiples are now merged through `new Set([...arrA, ...arrB, ...arrC])` and spread back into an array, which **removes duplicate values** such as a number that is a multiple of both `a` and `b`. After the `n === 1` and `min === 1` shortcuts, it generates `n` multiples of `a`, `n - 1` of `b`, and `n - 2` of `c`, deduplicates them, sorts ascending with `(a, b) => a - b`, and returns the value at index `n - 1`. Although the deduplication makes the logic correct, building and sorting roughly `3n` values is **O(n log n)** in time and memory, which exceeds the time limit when `n` reaches the upper constraint of around `10^9`.",
+    "status": "TLE",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T15:40:24.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar nthUglyNumber = function(n, a, b, c) {\n  const min = Math.min(a, b, c);\n  \n  if (min === 1) return n;\n  if (n === 1) return min;\n\n  const arr = {};\n  for (let i = 1; i <= n; i++) {\n    arr[i * a] = true;\n    arr[i * b] = true;\n    arr[i * c] = true;\n  }\n\n  return Object.keys(arr)[n - 1];\n};",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This JavaScript version tries to get **deduplication and sorting for free** by using a plain object as a set of numeric keys. After the shortcuts (`min === 1` means every integer is ugly so the answer is `n`, and `n === 1` means the answer is the smallest divisor), it loops `i` from `1` to `n` and marks `arr[i * a]`, `arr[i * b]`, and `arr[i * c]` as `true`. Because JavaScript objects iterate **integer-like keys in ascending numeric order**, `Object.keys(arr)` yields the distinct multiples already sorted, and the function returns the key at index `n - 1`. Two problems remain: the returned value is a **string**, not a number, and creating up to `3n` object entries is far too slow and memory-hungry for large `n`, causing a time limit exceeded.",
+    "status": "TLE",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T17:05:30.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar nthUglyNumber = function(n, a, b, c) {\n  const min = Math.min(a, b, c);\n  \n  if (min === 1) return n;\n  if (n === 1) return min;\n\n  let arr = [];\n  let num = 1;\n  while (arr.length < n) {\n    if (num % a === 0 || num % b === 0 || num % c === 0) {\n      arr.push(num);\n    }\n    num++;\n  }\n\n  return arr[n - 1];\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This brute-force solution walks through the positive integers one at a time and collects the ugly ones. After the `min === 1` and `n === 1` shortcuts, it starts `num` at `1` and loops while `arr.length < n`; whenever `num % a === 0 || num % b === 0 || num % c === 0` holds, the number is pushed into `arr`. Once `n` ugly numbers have been gathered it returns `arr[n - 1]`, the last one found. Pushing each hit into an array naturally avoids duplicates and keeps them sorted, but the loop has to visit **every integer up to the answer**, which can be around `2 * 10^9`, so it is far too slow and also wastes memory storing the whole list.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T17:41:56.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar nthUglyNumber = function(n, a, b, c) {\n  const min = Math.min(a, b, c);\n  \n  if (min === 1) return n;\n  if (n === 1) return min;\n\n  let count = 0;\n  let num = 1;\n  while (count <= n) {\n    if (num % a === 0 || num % b === 0 || num % c === 0) {\n      count++;\n    }\n    num++;\n\n    if (count === n) {\n        return num - 1;\n    }\n  }\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This version is a small memory optimization of the previous brute force: instead of storing every ugly number in an array it only keeps a **counter**. Starting from `num = 1`, it increments `count` each time `num % a === 0 || num % b === 0 || num % c === 0`, then advances `num`; as soon as `count === n` it returns `num - 1` (subtracting one because `num` was already bumped past the match). The shortcuts for `min === 1` and `n === 1` still apply. Although memory is now constant, the loop still has to **scan every integer up to the answer**, which may be around two billion, so it exceeds the time limit.",
+    "status": "TLE",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T17:44:30.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar nthUglyNumber = function(n, a, b, c) {\n  let ai = 1, bi = 1, ci = 1;\n  let next = Math.min(a * ai, b * bi, c * ci);\n\n  for(let i = 1; i <= n; i++) {\n      next = Math.min(a * ai, b * bi, c * ci);\n\n      if(next == a * ai) { ai++; }\n      if(next == b * bi) { bi++; }\n      if(next == c * ci) { ci++; }\n  }\n  return next;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This solution uses the classic **three-pointer merge** technique. It keeps three counters `ai`, `bi`, and `ci` that track how many multiples of `a`, `b`, and `c` have been consumed so far, and in each of `n` iterations computes `next = Math.min(a * ai, b * bi, c * ci)`, the smallest unused multiple. It then advances **every** pointer whose current multiple equals `next`, which is what prevents duplicates like a number divisible by both `a` and `b` from being counted twice. After `n` iterations `next` holds the n-th ugly number. Each step is constant time, so the algorithm is **O(n)**, but since `n` can be as large as `10^9` that is still too many iterations and it exceeds the time limit.",
+    "status": "TLE",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T18:01:34.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar gcd = function(a, b) {\n    if (a === 0) return b;\n    return gcd(b % a, a);\n}\nvar lcm = function(a, b) {\n    return a * b / gcd(a, b);\n}\nvar count = function(num, a, b, c) {\n    return Math.round(\n        num / a + num / b + num / c\n        - num / lcm(a, b)\n        - num / lcm(b, c)\n        - num / lcm(a, c)\n        + num / (lcm(a, lcm(b, c)))\n    );\n}\nvar nthUglyNumber = function(n, a, b, c) {\n  let left = 0,\n      right = 2 * Math.pow(10, 9),\n      result = 0;\n\n  while (left <= right) {\n      let mid = Math.round(left + (right - left) / 2);\n      if (count(mid, a, b, c) >= n) {\n        console.log(result);\n          result = mid;\n          right = mid - 1;\n      } else {\n          left = mid + 1;\n      }\n  }\n\n  return result;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This solution switches to the efficient **binary search with inclusion-exclusion** approach. The helper `gcd` computes the greatest common divisor recursively, `lcm` builds the least common multiple from it, and `count(num, a, b, c)` estimates how many ugly numbers lie in `[1, num]` by adding `num / a + num / b + num / c`, subtracting the pairwise `num / lcm(...)` terms, and adding back `num / lcm(a, lcm(b, c))`. The main function binary searches between `0` and `2 * 10^9`: when `count(mid) >= n` it records `mid` as a candidate and moves `right` down, otherwise it moves `left` up. The idea is right, but it fails because the divisions are **not floored**, so `Math.round` of fractional sums gives the wrong count, `mid` is computed with `Math.round` which can push the search off by one, and a leftover `console.log` slows it down.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T18:14:40.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar gcd = function(a, b) {\n    if (a === 0) return b;\n    return gcd(b % a, a);\n}\nvar lcm = function(a, b) {\n    return a * b / gcd(a, b);\n}\nvar count = function(num, a, b, c) {\n    return Math.round(\n        num / a + num / b + num / c\n        - num / lcm(a, b)\n        - num / lcm(b, c)\n        - num / lcm(a, c)\n        + num / (lcm(a, lcm(b, c)))\n    );\n}\nvar nthUglyNumber = function(n, a, b, c) {\n  let left = 0,\n      right = 2 * Math.pow(10, 9),\n      result = 0;\n\n  while (left <= right) {\n      let mid = Math.floor(left + (right - left) / 2);\n      if (count(mid, a, b, c) >= n) {\n        console.log(result);\n          result = mid;\n          right = mid - 1;\n      } else {\n          left = mid + 1;\n      }\n  }\n\n  return result;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This is a near-identical attempt at the **binary search over the answer** strategy. It again uses recursive `gcd`, `lcm`, and an inclusion-exclusion `count` function, then narrows `[left, right]` from `0` to `2 * 10^9` by checking whether at least `n` ugly numbers are at or below `mid`. The only change from the previous try is that `mid` is now computed with `Math.floor(left + (right - left) / 2)` instead of `Math.round`. However, the core bug is untouched: `count` still sums **fractional** quotients like `num / a` and rounds the total with `Math.round`, which does not equal the true integer count of multiples, so the search converges on the wrong value.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T18:15:07.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar gcd = function(a, b) {\n    if (a === 0) return b;\n    return gcd(b % a, a);\n}\nvar lcm = function(a, b) {\n    return a * b / gcd(a, b);\n}\nvar count = function(num, a, b, c) {\n    return Math.round(\n        num / a + num / b + num / c\n        - num / lcm(a, b)\n        - num / lcm(b, c)\n        - num / lcm(a, c)\n        + num / (lcm(a, lcm(b, c)))\n    );\n}\nvar nthUglyNumber = function(n, a, b, c) {\n  let left = 0,\n      right = 2 * Math.pow(10, 9),\n      result = 0;\n\n  while (left <= right) {\n      let mid = left + Math.round((right - left) / 2);\n      if (count(mid, a, b, c) >= n) {\n        console.log(result);\n          result = mid;\n          right = mid - 1;\n      } else {\n          left = mid + 1;\n      }\n  }\n\n  return result;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "Another iteration of the **binary search plus inclusion-exclusion** solution, differing only in how the midpoint is written: `left + Math.round((right - left) / 2)`. The structure remains the same: `gcd` and `lcm` helpers, a `count` function that adds `num / a + num / b + num / c`, subtracts the three pairwise `lcm` terms, and adds back the triple `lcm`, then a loop that shrinks the range `[0, 2 * 10^9]` while recording the smallest `mid` with `count(mid) >= n`. The result is still wrong for the same reason as before: `count` rounds a **sum of fractions** rather than flooring each division, so the number of multiples is miscounted and the search returns an incorrect answer.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T18:16:02.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar gcd = function(a, b) {\n    if (a === 0) return b;\n    return gcd(b % a, a);\n}\nvar lcm = function(a, b) {\n    return a * b / gcd(a, b);\n}\nvar count = function(num, a, b, c) {\n    return Math.round(\n        num / a + num / b + num / c\n        - num / lcm(a, b)\n        - num / lcm(b, c)\n        - num / lcm(a, c)\n        + num / (lcm(a, lcm(b, c)))\n    );\n}\nvar nthUglyNumber = function(n, a, b, c) {\n  let left = 0,\n      right = 2 * Math.pow(10, 9),\n      result = 0;\n\n  while (left <= right) {\n      let mid = left + Math.floor((right - left) / 2);\n      if (count(mid, a, b, c) >= n) {\n        console.log(result);\n          result = mid;\n          right = mid - 1;\n      } else {\n          left = mid + 1;\n      }\n  }\n\n  return result;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This attempt keeps the full **binary search with inclusion-exclusion** structure and uses the standard overflow-safe midpoint `left + Math.floor((right - left) / 2)`. `gcd` and `lcm` are computed as before, and `count` adds the three single-divisor quotients, subtracts the three pairwise `lcm` quotients, and adds back the triple `lcm` quotient, finally rounding the total with `Math.round`. The loop narrows `[0, 2 * 10^9]`, saving `mid` into `result` whenever at least `n` ugly numbers lie below it. The midpoint is now correct, but the solution still fails because **each division must be floored individually** (`Math.floor(num / a)` and so on); rounding the combined fractional sum does not give the exact count.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T18:16:16.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar gcd = function(a, b) {\n    if (a === 0) return b;\n    return gcd(b % a, a);\n}\nvar lcm = function(a, b) {\n    return a * b / gcd(a, b);\n}\nvar count = function(num, a, b, c) {\n    return Math.floor(\n        num / a + num / b + num / c\n        - num / lcm(a, b)\n        - num / lcm(b, c)\n        - num / lcm(a, c)\n        + num / (lcm(a, lcm(b, c)))\n    );\n}\nvar nthUglyNumber = function(n, a, b, c) {\n  let left = 0,\n      right = 2 * Math.pow(10, 9),\n      result = 0;\n\n  while (left <= right) {\n      let mid = left + Math.floor((right - left) / 2);\n      if (count(mid, a, b, c) >= n) {\n        console.log(result);\n          result = mid;\n          right = mid - 1;\n      } else {\n          left = mid + 1;\n      }\n  }\n\n  return result;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This version changes `count` to wrap the whole inclusion-exclusion expression in `Math.floor` instead of `Math.round`, hoping to fix the counting error, while keeping recursive `gcd`, `lcm`, and the binary search over `[0, 2 * 10^9]` with midpoint `left + Math.floor((right - left) / 2)`. The search logic is sound: if `count(mid, a, b, c) >= n` the answer is at most `mid`, so `result = mid` and `right = mid - 1`; otherwise `left = mid + 1`. It still fails because flooring the **sum** of seven fractional terms is not the same as flooring **each** term before combining them; the fractional parts can add up and shift the floored total, so the counted number of multiples is off and the binary search lands on the wrong number.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T18:16:28.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar gcd = function(a, b) {\n    if (a === 0) return b;\n    return gcd(b % a, a);\n}\nvar lcm = function(a, b) {\n    return Math.round(a * b / gcd(a, b));\n}\nvar count = function(num, a, b, c) {\n    return Math.round(\n        num / a + num / b + num / c\n        - num / lcm(a, b)\n        - num / lcm(b, c)\n        - num / lcm(a, c)\n        + num / (lcm(a, lcm(b, c)))\n    );\n}\nvar nthUglyNumber = function(n, a, b, c) {\n  let left = 0,\n      right = 2 * Math.pow(10, 9),\n      result = 0;\n\n  while (left <= right) {\n      let mid = left + Math.round((right - left) / 2);\n      if (count(mid, a, b, c) >= n) {\n        console.log(result);\n          result = mid;\n          right = mid - 1;\n      } else {\n          left = mid + 1;\n      }\n  }\n\n  return result;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This attempt adds `Math.round` inside `lcm` so that `a * b / gcd(a, b)` is forced to an integer, and goes back to `Math.round` for both the `count` total and the midpoint `left + Math.round((right - left) / 2)`. Everything else is the same **binary search with inclusion-exclusion**: `count` estimates how many numbers up to `num` are divisible by `a`, `b`, or `c`, and the search range `[0, 2 * 10^9]` is halved repeatedly to find the smallest value whose count reaches `n`. The result is still incorrect because the fundamental issue remains: `num / a` and the other quotients are **fractions**, and only flooring each one separately gives the true count of multiples; rounding the aggregate introduces off-by-one errors that break the search.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2024-03-21T18:17:46.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar gcd = function(a, b) {\n    if (a === 0) return b;\n    return gcd(b % a, a);\n}\nvar lcm = function(a, b) {\n    return Math.floor(a * b / gcd(a, b));\n}\nvar count = function(num, a, b, c) {\n    return Math.floor(num / a) + Math.floor(num / b) + Math.floor(num / c)\n        - Math.floor(num / lcm(a, b))\n        - Math.floor(num / lcm(b, c))\n        - Math.floor(num / lcm(a, c))\n        + Math.floor(num / (lcm(a, lcm(b, c))));\n}\nvar nthUglyNumber = function(n, a, b, c) {\n  let left = 0,\n      right = 2 * Math.pow(10, 9),\n      result = 0;\n\n  while (left <= right) {\n      let mid = left + Math.floor((right - left) / 2);\n      if (count(mid, a, b, c) >= n) {\n          result = mid;\n          right = mid - 1;\n      } else {\n          left = mid + 1;\n      }\n  }\n\n  return result;\n};\n",
+    "language": "javascript",
+    "notes": "",
+    "aiExplanation": "This is the **accepted solution**, and it fixes the counting bug cleanly. The helpers compute `gcd` recursively and `lcm` as `Math.floor(a * b / gcd(a, b))`. The key change is in `count`: every quotient is now floored **individually**, so `Math.floor(num / a) + Math.floor(num / b) + Math.floor(num / c)` counts multiples of each divisor, the three `Math.floor(num / lcm(...))` pairwise terms remove numbers counted twice, and `Math.floor(num / lcm(a, lcm(b, c)))` adds back those removed too often, which is exactly the **inclusion-exclusion principle**. The main function binary searches `[0, 2 * 10^9]` with midpoint `left + Math.floor((right - left) / 2)`; whenever `count(mid, a, b, c) >= n` it records `mid` in `result` and tries smaller values, otherwise it moves `left` up. Because `count` is monotonic, the search converges on the smallest number with at least `n` ugly numbers at or below it, which is the n-th ugly number, in about **31 iterations**.",
+    "status": "DONE",
+    "cpuUsage": 1.39,
+    "memoryUsage": 100,
+    "date": "2024-03-21T18:25:01.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {number}\n */\nvar nthUglyNumber = function(n, a, b, c) {\n    const res = new Set();\n\n    for (let i = 1; i <= n; i++) {\n        res.add(a * i);\n        res.add(b * i);\n        res.add(c * i);\n    }\n\n    return [...res].sort((a, b) => a - b)[n - 1];\n};\n",
+    "language": "javascript",
+    "notes": "Gave it a try using bruteforce, did not expect much more. Got a memory exception, so no pass.",
+    "aiExplanation": "This later attempt returns to a simple brute-force idea using a `Set`. It loops `i` from `1` to `n` and adds `a * i`, `b * i`, and `c * i` to `res`, relying on the set to **discard duplicates** such as a value that is a multiple of two of the divisors. It then spreads the set into an array, sorts it numerically with `(a, b) => a - b`, and returns the element at index `n - 1`. The logic produces the correct value for small inputs, since the first `n` multiples of each divisor are guaranteed to include the answer, but creating and sorting up to `3n` numbers is **O(n log n)** in time and memory, which is unworkable when `n` can be as large as `10^9`.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2026-12-01T09:18:24.000Z"
+  },
+  {
+    "author": "Leetcode",
+    "code": "/** By Leetcode */\nvar nthUglyNumber = function (n, a, b, c) {\n    // Precompute four LCMs so each evaluation of f(x) takes O(1) time.\n    const lab = lcm(a, b);\n    const lac = lcm(a, c);\n    const lbc = lcm(b, c);\n    const labc = lcm(lab, c);\n\n    // Binary search for the smallest x with f(x) >= n, the n-th ugly number.\n    let lo = 1;\n    let hi = 2000000000;\n    while (lo < hi) {\n        const mid = lo + Math.floor((hi - lo) / 2);\n        if (countUgly(mid, a, b, c, lab, lac, lbc, labc) >= n) {\n            hi = mid;\n        } else {\n            lo = mid + 1;\n        }\n    }\n    return lo;\n};\n\n// Inclusion-exclusion: count the ugly numbers in [1, x].\nfunction countUgly(x, a, b, c, lab, lac, lbc, labc) {\n    return (\n        Math.floor(x / a) +\n        Math.floor(x / b) +\n        Math.floor(x / c) -\n        Math.floor(x / lab) -\n        Math.floor(x / lac) -\n        Math.floor(x / lbc) +\n        Math.floor(x / labc)\n    );\n}\n\n// The answer is at most 2 * 10^9; larger LCMs contribute nothing to the count.\n// Cap them at 2 * 10^9 + 1 to stay within the exact range of Number.\nfunction lcm(x, y) {\n    return Math.min((x / gcd(x, y)) * y, 2000000001);\n}\n\nfunction gcd(x, y) {\n    while (y !== 0) {\n        [x, y] = [y, x % y];\n    }\n    return x;\n}",
+    "language": "javascript",
+    "notes": "Ahh yes, the simple binary search with inclusion-exclusion, using both lcm and gcd.",
+    "aiExplanation": "This is LeetCode's editorial solution and the most polished form of the **binary search with inclusion-exclusion** technique. It precomputes the four least common multiples `lab`, `lac`, `lbc`, and `labc` once so that `countUgly` runs in constant time; that function counts the ugly numbers in `[1, x]` by adding `Math.floor(x / a) + Math.floor(x / b) + Math.floor(x / c)`, subtracting the pairwise `lcm` quotients, and adding back the triple `lcm` quotient. The `lcm` helper caps its result at `2000000001` because any least common multiple above the maximum possible answer contributes nothing and the cap keeps the arithmetic inside the exact integer range of `Number`, while `gcd` uses an iterative Euclidean loop with destructuring swaps. The main function binary searches `lo` and `hi` over `[1, 2 * 10^9]` using the `while (lo < hi)` pattern: if at least `n` ugly numbers are at or below `mid` it sets `hi = mid`, otherwise `lo = mid + 1`, and when the loop ends `lo` is the **smallest** value with count at least `n`, which is the n-th ugly number.",
+    "status": "DONE",
+    "cpuUsage": 18.11,
+    "memoryUsage": 46.8,
+    "date": "2026-12-01T09:19:51.000Z"
+  }
+]

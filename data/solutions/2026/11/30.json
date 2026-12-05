@@ -1,0 +1,13 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number} n\n * @param {number} discount\n * @param {number[]} products\n * @param {number[]} prices\n */\nvar Cashier = function(n, discount, products, prices) {\n    this.n = n;\n    this.curr = 0;\n    this.discountRatio = (100 - discount) / 100;\n    this.map = new Map();\n\n    for (let i = 0; i < products.length; i++) {\n        this.map.set(products[i], prices[i]);\n    }\n};\n\n/** \n * @param {number[]} product \n * @param {number[]} amount\n * @return {number}\n */\nCashier.prototype.getBill = function(product, amount) {\n    let total = 0;\n\n    for (let i = 0; i < product.length; i++) {\n        total += this.map.get(product[i]) * amount[i];\n    }\n\n    this.curr = (this.curr + 1) % this.n;\n\n    return total * (this.curr === 0 ? this.discountRatio : 1);\n};\n\n/** \n * Your Cashier object will be instantiated and called as such:\n * var obj = new Cashier(n, discount, products, prices)\n * var param_1 = obj.getBill(product,amount)\n */",
+    "language": "javascript",
+    "notes": "Nice exercise, although the part where to apply the discount made no sense to me, and threw me off for a couple of minutes.",
+    "aiExplanation": "This code models a supermarket **cashier** that gives a discount to every **n-th customer**. The constructor stores `n`, a counter `curr` for how many customers have been served in the current cycle, and precomputes `discountRatio` as `(100 - discount) / 100` so the discount can be applied with a single multiplication later. It also builds a `Map` from each product ID to its price, so looking up a price is instant instead of searching through the arrays each time. The `getBill` method walks through the purchased `product` IDs, multiplies each one's price by the matching `amount`, and sums everything into `total`. It then advances the customer counter with `(this.curr + 1) % this.n`, which wraps back to **0** exactly when the n-th customer arrives. Finally, it returns the total multiplied by `discountRatio` if the counter is 0 (the lucky n-th customer) or by `1` otherwise, meaning only every n-th bill is discounted.",
+    "status": "DONE",
+    "cpuUsage": 85.78,
+    "memoryUsage": 45.02,
+    "date": "2026-11-30T19:17:32.000Z"
+  }
+]

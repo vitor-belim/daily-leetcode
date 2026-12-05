@@ -1,0 +1,13 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {string} s\n * @return {string}\n */\nvar resultingString = function(s) {\n    const stack = [];\n\n    for (let i = 0; i < s.length; i++) {\n        if (stack.length === 0) {\n            stack.push(s[i]);\n            continue;\n        }\n\n        const diff = Math.abs(s.charCodeAt(i) - stack[stack.length - 1].charCodeAt(0));\n\n        if (diff === 1 || diff === 25) {\n            stack.pop();\n        } else {\n            stack.push(s[i]);\n        }\n    }\n\n    return stack.join('');\n};\n",
+    "language": "javascript",
+    "notes": "Fun stack exercise.",
+    "aiExplanation": "This function repeatedly removes pairs of neighbouring letters that are **adjacent in the alphabet**, treating `a` and `z` as neighbours too, and returns whatever is left. It walks through the string one character at a time while keeping a **stack** of letters that have not yet been cancelled out. For each character, if the stack is empty the letter is simply pushed on. Otherwise the code computes `diff`, the absolute distance between the character codes of the current letter and the letter on top of the stack; a `diff` of `1` means they are consecutive letters like `b` and `c`, and a `diff` of `25` means they are the wrap-around pair `a` and `z`. When either case matches, the top of the stack is popped, which deletes both letters at once; if not, the current letter is pushed so it can be compared against later letters. Because popping exposes the previous letter, new pairs that form after a removal are handled naturally. Finally, `stack.join('')` turns the surviving letters back into a string.",
+    "status": "DONE",
+    "cpuUsage": 100,
+    "memoryUsage": 20,
+    "date": "2026-12-05T09:32:29.000Z"
+  }
+]
