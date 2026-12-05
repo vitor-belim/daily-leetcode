@@ -36,7 +36,7 @@ The whole site is prerendered at build time. The archive only changes through a 
 
 ## 📋 Requirements
 
-- Node.js 24.x (pinned via `engines` in `package.json`)
+- Node.js 26.x (pinned via `engines` in `package.json`)
 - npm (Package Manager)
 - LeetCode Account (for fetching submissions)
 
