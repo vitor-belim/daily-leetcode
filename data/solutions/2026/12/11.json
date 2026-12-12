@@ -1,0 +1,24 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {string} s\n * @param {string} t\n * @return {boolean}\n */\nvar canMakeSubsequence = function (s, t) {\n    const dp = Array.from({ length: 26 }, () => new Array());\n\n    for (let i = 0; i < t.length; i++) {\n        dp[t.charCodeAt(i) - 97].push(i);\n    }\n\n    outer_loop: for (let fake = -1; fake < s.length; fake++) {\n        let cur = -1;\n\n        inner_loop: for (let i = 0; i < s.length; i++) {\n            if (i === fake) {\n                cur++;\n                continue;\n            }\n\n            const charPos = s.charCodeAt(i) - 97;\n\n            for (const pos of dp[charPos]) {\n                if (pos > cur) {\n                    cur = pos;\n                    continue inner_loop;\n                }\n            }\n\n            continue outer_loop;\n        }\n\n        if (cur < t.length) return true;\n    }\n\n    return false;\n};\n",
+    "language": "javascript",
+    "notes": "I was thrilled to be able to achieve TLE in this one, pretty hard exercise to get right.",
+    "aiExplanation": "This solution checks whether `s` can become a subsequence of `t` if at most **one** character of `s` is allowed to be swapped for anything. It first builds `dp`, an array of 26 buckets where each bucket lists every index in `t` where that letter appears. It then tries every possible position `fake` in `s` to treat as the wildcard (starting at `-1`, meaning no wildcard at all). For each attempt it walks through `s` with a pointer `cur` tracking the last used index in `t`: the wildcard character simply consumes the next slot (`cur++`), while every other character scans its bucket for the first occurrence in `t` strictly after `cur` and jumps there. If some character has no valid occurrence, that `fake` choice fails and the next one is tried via `continue outer_loop`; if the whole string is matched and `cur` is still inside `t`, the function returns `true`. Because it re-scans each letter's position list from the start for every character and every wildcard choice, the work grows roughly with the product of the string lengths, which is why it hits **Time Limit Exceeded**.",
+    "status": "TLE",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2026-12-11T08:36:57.000Z"
+  },
+  {
+    "author": "Leetcode",
+    "code": "/** By Leetcode */\nvar canMakeSubsequence = function (s, t) {\n    const n = s.length;\n    if (n > t.length) {\n        return false;\n    }\n\n    let a = 0;\n    let b = 0;\n\n    for (const ch of t) {\n        b = Math.max(a + 1, b < n && ch === s[b] ? b + 1 : b);\n\n        if (a < n && ch === s[a]) {\n            a++;\n        }\n    }\n\n    return b >= n;\n};",
+    "language": "javascript",
+    "notes": "Even looking at the solution, I can't make sense of it.",
+    "aiExplanation": "This solution makes a **single pass** over `t` while tracking two counters that describe how much of `s` has been matched so far. The counter `a` is the plain greedy match: it counts how many leading characters of `s` have been found in order in `t` with **no** substitutions. The counter `b` is the same idea but with one free wildcard already spent, so it represents the best progress possible when exactly one character of `s` is allowed to be anything. For each character `ch` of `t`, `b` is updated to the larger of two options: either extend the wildcard-free match by spending the wildcard right now (`a + 1`), or keep the earlier wildcard and advance `b` if `ch` matches the next expected character `s[b]`. Afterwards `a` advances only on an exact match. Since `b` always covers at least as much as `a`, the answer is simply whether `b` reached the full length `n` by the end, with an early `false` when `s` is longer than `t`. This runs in linear time with constant extra memory.",
+    "status": "DONE",
+    "cpuUsage": 87.5,
+    "memoryUsage": 87.5,
+    "date": "2026-12-11T08:40:55.000Z"
+  }
+]

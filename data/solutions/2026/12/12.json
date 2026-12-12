@@ -1,0 +1,24 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar maxProduct = function(nums) {\n    let largest1 = 0;\n    let largest2 = 0;\n\n    for (const num of nums) {\n        const absNum = Math.abs(num);\n\n        if (absNum > Math.abs(largest1)) {\n            largest2 = largest1;\n            largest1 = num;\n        } else if (absNum > Math.abs(largest2)) {\n            largest2 = num;\n        }\n    }\n\n    return Math.abs(largest1 * largest2 * 100_000);\n};\n",
+    "language": "javascript",
+    "notes": "Pretty simple exercise, likely more of an easy than a medium.",
+    "aiExplanation": "This function finds the two numbers in `nums` with the **largest absolute values** and multiplies them together (scaled by `100_000`). It keeps two trackers, `largest1` and `largest2`, both starting at `0`. For each number, it computes `absNum = Math.abs(num)` and compares it against the absolute values of the current trackers: if it beats `largest1`, the old `largest1` is demoted to `largest2` and the new number takes the top spot; otherwise, if it only beats `largest2`, it replaces that one. Because the trackers store the **original signed numbers**, the final product could be negative, so the result is wrapped in `Math.abs(...)` to always return a non-negative value. This runs in a single pass, **O(n)** time with constant extra space.",
+    "status": "DONE",
+    "cpuUsage": 83.33,
+    "memoryUsage": 41.67,
+    "date": "2026-12-12T09:47:30.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar maxProduct = function(nums) {\n    let largest1 = 0;\n    let largest2 = 0;\n\n    for (const num of nums) {\n        const absNum = Math.abs(num);\n\n        if (absNum > largest1) {\n            largest2 = largest1;\n            largest1 = absNum;\n        } else if (absNum > largest2) {\n            largest2 = absNum;\n        }\n    }\n\n    return largest1 * largest2 * 100_000;\n};\n",
+    "language": "javascript",
+    "notes": "Simplified code to achieve maximum performance.",
+    "aiExplanation": "This function returns the product of the two **largest absolute values** in `nums`, multiplied by `100_000`. It walks through the array once while maintaining `largest1` (the biggest absolute value seen so far) and `largest2` (the second biggest). For each element it takes `absNum = Math.abs(num)`; if that is greater than `largest1`, the current top value slides down into `largest2` and `absNum` becomes the new top, and if it is only greater than `largest2`, it simply replaces the runner-up. Since the trackers already hold **non-negative** absolute values, the final multiplication `largest1 * largest2 * 100_000` is guaranteed to be non-negative, so no extra `Math.abs` is needed at the end. The whole thing runs in **O(n)** time with **O(1)** extra space.",
+    "status": "DONE",
+    "cpuUsage": 100,
+    "memoryUsage": 41.67,
+    "date": "2026-12-12T09:48:58.000Z"
+  }
+]

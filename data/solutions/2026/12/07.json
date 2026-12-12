@@ -1,0 +1,13 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {string} hamsters\n * @return {number}\n */\nvar minimumBuckets = function(hamsters) {\n    const arr = [''].concat(hamsters.split(''));\n    arr.push('');\n    let count = 0;\n\n    for (let i = 1; i < arr.length - 1; i++) {\n        if (arr[i] !== 'H') continue;\n        if (arr[i - 1] === '-') continue;\n\n        if (arr[i - 1] === '.' && arr[i + 1] !== '.') {\n            count++;\n            continue;\n        }\n        if (arr[i + 1] === '.') {\n            arr[i + 1] = '-';\n            count++;\n            continue;\n        }\n\n        return -1;\n    }\n\n    return count;\n};\n",
+    "language": "javascript",
+    "notes": "Fun logic-based exercise.",
+    "aiExplanation": "This function solves the **minimum buckets** problem with a **greedy scan**: every hamster (`H`) must have a food bucket in an adjacent empty cell (`.`), and one bucket can feed hamsters on both sides. It first pads the string with empty strings on both ends (`['']` at the front and `''` at the back) so the loop can safely look at `arr[i - 1]` and `arr[i + 1]` without bounds checks. Walking left to right, it skips any cell that isn't an `H`, and also skips a hamster whose **left neighbor is `'-'`**, since that marker means a bucket was already placed there to feed the previous hamster and it feeds this one too. Otherwise it prefers to **place the bucket on the right** when that cell is `.`, marking it as `'-'` so the next hamster can share it, and increments `count`; if the right side is unavailable but the left is a free `.`, it places the bucket on the left and increments `count`. If neither neighbor can hold a bucket (both are `H`, or the hamster sits at an edge with a hamster beside it), feeding is impossible and the function returns `-1`. Placing buckets to the right whenever possible maximizes sharing, which is why this simple pass yields the minimum number of buckets in **O(n)** time.",
+    "status": "DONE",
+    "cpuUsage": 60.11,
+    "memoryUsage": 6.93,
+    "date": "2026-12-07T17:36:03.000Z"
+  }
+]

@@ -1,0 +1,24 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar minimumAverageDifference = function(nums) {\n    const n = nums.length;\n    let sum = 0;\n    let total = nums.reduce((acc, el) => acc + el, 0);\n    let res = [Infinity, -1];\n\n    for (let i = 0; i < n; i++) {\n        sum += nums[i];\n        total -= nums[i];\n\n        const avg1 = Math.floor(sum / (i + 1));\n        const avg2 = Math.floor(total / ((n - i - 1) || 1));\n        const avg = Math.abs(avg1 - avg2);\n\n        if (avg < res[0]) {\n            res = [avg, i];\n        }\n    }\n\n    return res[1];\n};\n",
+    "language": "javascript",
+    "notes": "Prefix vs suffix solution.",
+    "aiExplanation": "This function finds the index `i` where the **average of the first `i + 1` numbers** and the **average of the remaining numbers** are as close as possible. It first computes `total`, the sum of the whole array using `reduce`, and keeps a running `sum` of the prefix. In each loop iteration it adds `nums[i]` to `sum` and subtracts it from `total`, so at every step `sum` holds the left part and `total` holds the right part without rescanning the array. It then takes the integer averages with `Math.floor`: `avg1` divides by `i + 1`, and `avg2` divides by `(n - i - 1) || 1`, where the `|| 1` avoids dividing by zero on the last element (the right side is empty, so its average counts as 0). The absolute difference is compared against `res[0]`, and if it is strictly smaller the pair `[difference, index]` is stored, which naturally keeps the **smallest index** on ties. Finally it returns `res[1]`, the winning index, in **O(n) time** and **O(1) extra space**.",
+    "status": "DONE",
+    "cpuUsage": 26,
+    "memoryUsage": 71.59,
+    "date": "2026-12-08T08:11:34.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar minimumAverageDifference = function(nums) {\n    let total = 0;\n\n    for (const num of nums) {\n        total += num;\n    }\n\n    const n = nums.length;\n    let sum = 0;\n    let resSum = Infinity;\n    let resPos = -1;\n\n    for (let i = 0; i < n; i++) {\n        sum += nums[i];\n        total -= nums[i];\n\n        const avg1 = Math.floor(sum / (i + 1));\n        const avg2 = Math.floor(total / ((n - i - 1) || 1));\n        const avg = Math.abs(avg1 - avg2);\n\n        if (avg < resSum) {\n            resSum = avg;\n            resPos = i;\n        }\n    }\n\n    return resPos;\n};\n",
+    "language": "javascript",
+    "notes": "Simplified coding for better performance.",
+    "aiExplanation": "This is the same **prefix/suffix average** idea written with plain variables instead of an array and `reduce`. A `for...of` loop first sums every element into `total`. Then a second loop walks the array once: at each index `i` it adds `nums[i]` to the running prefix `sum` and subtracts it from `total`, so the two variables always describe the **left part** and the **right part** of the split. The averages are truncated with `Math.floor`, and the right-side divisor `(n - i - 1) || 1` falls back to 1 on the last index so the empty suffix yields an average of 0 instead of a division by zero. The absolute difference `avg` is compared with `resSum`, and only a **strictly smaller** value updates `resSum` and `resPos`, which guarantees the earliest index wins when several splits tie. The function returns `resPos`. Keeping two primitive numbers rather than re-allocating a `[avg, i]` array on every improvement makes this version a bit lighter on memory while staying **O(n) time** and **O(1) space**.",
+    "status": "DONE",
+    "cpuUsage": 40.37,
+    "memoryUsage": 19.68,
+    "date": "2026-12-08T08:15:33.000Z"
+  }
+]

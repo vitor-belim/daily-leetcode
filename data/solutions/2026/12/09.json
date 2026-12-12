@@ -1,0 +1,35 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {string} s\n * @param {string} sub\n * @param {character[][]} mappings\n * @return {boolean}\n */\nvar matchReplacement = function(s, sub, mappings) {\n    const map = new Map();\n\n    for (const [u, v] of mappings) {\n        if (!map.has(u)) {\n            map.set(u, new Set());\n        }\n        map.get(u).add(v);\n    }\n\n    const memo = new Map();\n\n    const explore = (pos, str) => {\n        const key = pos + ':' + str;\n        if (memo.has(key)) {\n            return memo.get(key);\n        }\n        if (pos === sub.length) {\n            memo.set(key, s.indexOf(str) > -1);\n            return memo.get(key);\n        }\n\n        if (explore(pos + 1, str + sub[pos])) {\n            memo.set(key, true);\n            return true;\n        }\n\n        const arr = map.get(sub[pos]) || [];\n\n        for (const replacement of arr) {\n            if (explore(pos + 1, str + replacement)) {\n                memo.set(key, true);\n                return true;\n            }\n        }\n\n        memo.set(key, false);\n        return false;\n    };\n\n    return explore(0, '');\n};\n",
+    "language": "javascript",
+    "notes": "Runtime error, JavaScript heap out of memory.",
+    "aiExplanation": "This function checks whether `sub` can be turned into a substring of `s` by swapping some of its characters using the allowed `mappings`. It first builds a `Map` where each key is an original character and the value is a `Set` of characters it may be replaced with. Then it uses a **recursive backtracking** helper, `explore`, which walks through `sub` one position at a time and builds a candidate string `str`: at each position it first tries keeping the original character (`sub[pos]`), and if that path fails it tries every allowed replacement from the map. When the candidate reaches the full length of `sub`, it checks whether that string actually appears inside `s` using `indexOf`. A `memo` map keyed by `pos + ':' + str` caches results so the same partial string is never re-explored, and the function returns `true` as soon as any complete candidate is found in `s`. The downside is that it **generates every possible variant** of `sub` rather than scanning `s`, so the number of candidates can explode combinatorially, which is why this attempt times out on large inputs.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2026-12-09T08:40:19.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {string} s\n * @param {string} sub\n * @param {character[][]} mappings\n * @return {boolean}\n */\nvar matchReplacement = function(s, sub, mappings) {\n    const map = new Map();\n\n    for (const [u, v] of mappings) {\n        if (!map.has(u)) {\n            map.set(u, new Set());\n        }\n        map.get(u).add(v);\n    }\n\n    outer_loop: for (let i = sub.length; i < s.length; i++) {\n        const str = s.slice(i - sub.length, i);\n\n        for (let j = 0; j < sub.length; j++) {\n            if (str[j] !== sub[j] && !map.get(sub[j])?.has(str[j])) {\n                continue outer_loop;\n            }\n        }\n\n        return true;\n    }\n\n    return false;\n};\n",
+    "language": "javascript",
+    "notes": "Moved to sliding window, off-by-one mistake in for boundary.",
+    "aiExplanation": "This version flips the approach and instead uses a **sliding window** over `s`. It still begins by building a `Map` from each original character to a `Set` of its allowed replacements. Then, for every window of length `sub.length` inside `s`, it slices out the window as `str` and compares it character by character against `sub`: a position is a match if the characters are identical **or** if the window's character is one of the allowed replacements for the corresponding `sub` character (checked with `map.get(sub[j])?.has(str[j])`). If any position fails, the labeled `continue outer_loop` jumps straight to the next window; if every position passes, the function returns `true`. The problem is an **off-by-one bug** in the loop bound: `i < s.length` means the window ending at the very last character of `s` is never examined, so a valid match sitting at the end of the string is missed, causing this submission to fail.",
+    "status": "FAILED",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2026-12-09T08:51:26.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {string} s\n * @param {string} sub\n * @param {character[][]} mappings\n * @return {boolean}\n */\nvar matchReplacement = function(s, sub, mappings) {\n    const map = new Map();\n\n    for (const [u, v] of mappings) {\n        if (!map.has(u)) {\n            map.set(u, new Set());\n        }\n        map.get(u).add(v);\n    }\n\n    outer_loop: for (let i = sub.length; i <= s.length; i++) {\n        const str = s.slice(i - sub.length, i);\n\n        for (let j = 0; j < sub.length; j++) {\n            if (str[j] !== sub[j] && !map.get(sub[j])?.has(str[j])) {\n                continue outer_loop;\n            }\n        }\n\n        return true;\n    }\n\n    return false;\n};\n",
+    "language": "javascript",
+    "notes": "I was pretty happy with this solution.",
+    "aiExplanation": "This is the corrected **sliding window** solution. It first builds a `Map` where each key is a character from `sub` and the value is a `Set` of characters it is allowed to become, so lookups are instant. It then slides a window of length `sub.length` across `s`, using `i` as the window's exclusive end index and running from `sub.length` up to and including `s.length` (the `<=` is the fix that lets the final window be checked). For each window it slices out `str` and compares every position with `sub`: a character is accepted if it is **exactly equal** or if it belongs to the replacement set for that `sub` character, found with `map.get(sub[j])?.has(str[j])` (the `?.` safely handles characters that have no mappings at all). The first mismatch triggers `continue outer_loop`, skipping to the next window, while a window that passes every position makes the function return `true` immediately. If no window matches, it returns `false`. This runs in roughly **O(n × m)** time, where `n` is the length of `s` and `m` the length of `sub`, which is efficient enough to pass.",
+    "status": "DONE",
+    "cpuUsage": 55.27,
+    "memoryUsage": 58.39,
+    "date": "2026-12-09T08:55:26.000Z"
+  }
+]

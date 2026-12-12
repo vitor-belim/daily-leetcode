@@ -1,0 +1,35 @@
+[
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number[]} nums\n * @param {number[][]} operations\n * @return {number[]}\n */\nvar arrayChange = function(nums, operations) {\n    let arr = nums;\n\n    for (const [from, to] of operations) {\n        arr = arr.map(x => x === from ? to : x);\n    }\n\n    return arr;\n};\n",
+    "language": "javascript",
+    "notes": "Brute-force attempt.",
+    "aiExplanation": "This is the **brute-force** approach: it keeps a working copy of the array in `arr` and, for every `[from, to]` pair in `operations`, it walks the **entire array** with `map`, swapping any element equal to `from` for `to` and leaving everything else untouched. Because each operation rebuilds the whole array, the total work is roughly `nums.length * operations.length`, which is why this version **times out (TLE)** on large inputs even though the logic itself is correct.",
+    "status": "TLE",
+    "cpuUsage": 0,
+    "memoryUsage": 0,
+    "date": "2026-12-10T08:02:04.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number[]} nums\n * @param {number[][]} operations\n * @return {number[]}\n */\nvar arrayChange = function(nums, operations) {\n    const map = new Map();\n\n    for (let i = operations.length - 1; i >= 0; i--) {\n        map.set(operations[i][0], map.get(operations[i][1]) ?? operations[i][1]);\n    }\n\n    return nums.map(x => map.has(x) ? map.get(x) : x);\n};\n",
+    "language": "javascript",
+    "notes": "Reverse collapse of from-to connections to reduce steps in between changes.",
+    "aiExplanation": "Instead of applying each operation to the array one by one, this solution first figures out where every value **ends up** and then applies that in a single pass. It walks `operations` **backwards** and builds a `Map` from each `from` value to its final destination: if the `to` value is itself later replaced by something else (which is already in the map because later operations were processed first), it uses `map.get(to)`, otherwise it falls back to `to` via the `??` operator. This collapses chains like `1 -> 3 -> 5` into a direct `1 -> 5` lookup. Finally, `nums.map` replaces each element with its mapped value if one exists, or keeps the original number, giving a linear-time result.",
+    "status": "DONE",
+    "cpuUsage": 92.46,
+    "memoryUsage": 88.15,
+    "date": "2026-12-10T08:16:42.000Z"
+  },
+  {
+    "author": "Vitor",
+    "code": "/**\n * @param {number[]} nums\n * @param {number[][]} operations\n * @return {number[]}\n */\nvar arrayChange = function(nums, operations) {\n    const map = new Map();\n\n    for (let i = operations.length - 1; i >= 0; i--) {\n        const from = operations[i][0];\n        const to = operations[i][1];\n\n        map.set(from, map.get(to) ?? to);\n    }\n\n    for (let i = 0; i < nums.length; i++) {\n        const num = nums[i];\n\n        nums[i] = map.get(num) ?? num;\n    }\n\n    return nums;\n};\n",
+    "language": "javascript",
+    "notes": "Simplified code as much as possible for better performance.",
+    "aiExplanation": "This is a slightly tuned version of the reverse-mapping idea. It still loops over `operations` from **last to first**, pulling out `from` and `to` into named constants and storing `from -> (map.get(to) ?? to)` in a `Map`, so any value that would be replaced several times in a row is resolved straight to its **final value** in one lookup. The difference is in the second phase: rather than creating a new array with `map`, it mutates `nums` **in place** with a plain `for` loop, writing `map.get(num) ?? num` back into each slot. Avoiding the extra array allocation and the `map.has` check makes this the fastest and most memory-efficient of the three attempts while producing the same answer.",
+    "status": "DONE",
+    "cpuUsage": 99.57,
+    "memoryUsage": 91.38,
+    "date": "2026-12-10T08:22:10.000Z"
+  }
+]
